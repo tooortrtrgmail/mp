@@ -74,7 +74,18 @@ export const studentRegistrations = pgTable("student_registrations", {
   address: text("address").notNull(),
   programmeId: varchar("programme_id").notNull(),
   centreId: varchar("centre_id").notNull(),
+  status: text("status").notNull().default("pending"),
   submittedAt: timestamp("submitted_at").defaultNow(),
+});
+
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+  role: text("role").notNull(),
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const newsletters = pgTable("newsletters", {
@@ -89,8 +100,9 @@ export const insertVacancySchema = createInsertSchema(vacancies).omit({ id: true
 export const insertTenderSchema = createInsertSchema(tenders).omit({ id: true });
 export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({ id: true, submittedAt: true });
 export const insertVendorRegistrationSchema = createInsertSchema(vendorRegistrations).omit({ id: true, submittedAt: true });
-export const insertStudentRegistrationSchema = createInsertSchema(studentRegistrations).omit({ id: true, submittedAt: true });
+export const insertStudentRegistrationSchema = createInsertSchema(studentRegistrations).omit({ id: true, submittedAt: true, status: true });
 export const insertNewsletterSchema = createInsertSchema(newsletters).omit({ id: true, subscribedAt: true });
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
 
 export type Centre = typeof centres.$inferSelect;
 export type Programme = typeof programmes.$inferSelect;
@@ -100,6 +112,7 @@ export type JobApplication = typeof jobApplications.$inferSelect;
 export type VendorRegistration = typeof vendorRegistrations.$inferSelect;
 export type StudentRegistration = typeof studentRegistrations.$inferSelect;
 export type Newsletter = typeof newsletters.$inferSelect;
+export type User = typeof users.$inferSelect;
 
 export type InsertCentre = z.infer<typeof insertCentreSchema>;
 export type InsertProgramme = z.infer<typeof insertProgrammeSchema>;
@@ -109,3 +122,4 @@ export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
 export type InsertVendorRegistration = z.infer<typeof insertVendorRegistrationSchema>;
 export type InsertStudentRegistration = z.infer<typeof insertStudentRegistrationSchema>;
 export type InsertNewsletter = z.infer<typeof insertNewsletterSchema>;
+export type InsertUser = z.infer<typeof insertUserSchema>;

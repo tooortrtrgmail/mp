@@ -1,95 +1,20 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CentreCard from "@/components/CentreCard";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import type { Centre } from "@shared/schema";
 
 export default function Centres() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [regionFilter, setRegionFilter] = useState("all");
-
-  const centres = [
-    {
-      id: "1",
-      name: "Siyabuswa Community Learning Centre",
-      type: "Main Centre",
-      physicalAddress: "123 Main Street, Siyabuswa, Mpumalanga",
-      telephone: "013 120 4063",
-      postLiteracyPrograms: ["ABET Level 1-4", "Adult Literacy"],
-      academicQualifications: ["NC(V) Level 2-4", "National Certificate"],
-      skillsPrograms: ["Computer Literacy", "Business Skills", "Agriculture"],
-      region: "Nkangala",
-    },
-    {
-      id: "2",
-      name: "Mbombela Learning Centre",
-      type: "Main Centre",
-      physicalAddress: "45 Mandela Drive, Mbombela, Mpumalanga",
-      telephone: "013 755 2001",
-      postLiteracyPrograms: ["ABET Level 1-4"],
-      academicQualifications: ["NC(V) Level 2-4"],
-      skillsPrograms: ["Hospitality", "Tourism", "Computer Skills"],
-      region: "Ehlanzeni",
-    },
-    {
-      id: "3",
-      name: "Ermelo Satellite Centre",
-      type: "Satellite Centre",
-      physicalAddress: "78 Church Street, Ermelo, Mpumalanga",
-      telephone: "017 811 3456",
-      postLiteracyPrograms: ["Adult Literacy"],
-      academicQualifications: ["National Certificate"],
-      skillsPrograms: ["Business Skills", "Computer Literacy"],
-      region: "Gert Sibande",
-    },
-    {
-      id: "4",
-      name: "Witbank Learning Centre",
-      type: "Main Centre",
-      physicalAddress: "12 Station Road, Witbank, Mpumalanga",
-      telephone: "013 656 7890",
-      postLiteracyPrograms: ["ABET Level 1-4", "Adult Literacy"],
-      academicQualifications: ["NC(V) Level 2-4"],
-      skillsPrograms: ["Mining Skills", "Safety Training", "Computer Literacy"],
-      region: "Nkangala",
-    },
-    {
-      id: "5",
-      name: "Hazyview Satellite Centre",
-      type: "Satellite Centre",
-      physicalAddress: "56 Main Road, Hazyview, Mpumalanga",
-      telephone: "013 737 8901",
-      postLiteracyPrograms: ["Adult Literacy"],
-      academicQualifications: ["National Certificate"],
-      skillsPrograms: ["Agriculture", "Tourism"],
-      region: "Ehlanzeni",
-    },
-    {
-      id: "6",
-      name: "Standerton Learning Centre",
-      type: "Main Centre",
-      physicalAddress: "33 Market Street, Standerton, Mpumalanga",
-      telephone: "017 712 3456",
-      postLiteracyPrograms: ["ABET Level 1-4"],
-      academicQualifications: ["NC(V) Level 2-4", "National Certificate"],
-      skillsPrograms: ["Business Skills", "Computer Literacy", "Agriculture"],
-      region: "Gert Sibande",
-    },
-  ];
+  const { data: centres = [], isLoading } = useQuery<Centre[]>({ queryKey: ["/api/centres"] });
 
   const filteredCentres = centres.filter(centre => {
     const matchesSearch = centre.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          centre.physicalAddress.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRegion = regionFilter === "all" || centre.region === regionFilter;
-    return matchesSearch && matchesRegion;
+    return matchesSearch;
   });
 
   return (
@@ -119,28 +44,17 @@ export default function Centres() {
                   data-testid="input-search-centres"
                 />
               </div>
-              <Select value={regionFilter} onValueChange={setRegionFilter}>
-                <SelectTrigger className="w-full md:w-[200px]" data-testid="select-region">
-                  <SelectValue placeholder="Filter by region" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Regions</SelectItem>
-                  <SelectItem value="Nkangala">Nkangala</SelectItem>
-                  <SelectItem value="Ehlanzeni">Ehlanzeni</SelectItem>
-                  <SelectItem value="Gert Sibande">Gert Sibande</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredCentres.map((centre) => (
-                <CentreCard key={centre.id} {...centre} />
-              ))}
-            </div>
-
-            {filteredCentres.length === 0 && (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">No centres found matching your search criteria.</p>
+            {isLoading ? (
+              <div className="text-center py-12 text-muted-foreground">Loading centres...</div>
+            ) : filteredCentres.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">No centres found matching your search criteria.</div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredCentres.map((centre) => (
+                  <CentreCard key={centre.id} {...centre} />
+                ))}
               </div>
             )}
           </div>

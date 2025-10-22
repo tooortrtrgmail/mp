@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -13,9 +14,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FileUp, CheckCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import type { Programme, Centre } from "@shared/schema";
 
 export default function Enrol() {
+  const { toast } = useToast();
   const [step, setStep] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     fullName: "",
     idNumber: "",
@@ -26,10 +32,24 @@ export default function Enrol() {
     centreId: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const { data: programmes = [], isLoading: programmesLoading } = useQuery<Programme[]>({ queryKey: ["/api/programmes"] });
+  const { data: centres = [], isLoading: centresLoading } = useQuery<Centre[]>({ queryKey: ["/api/centres"] });
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Student registration:", formData);
-    setStep(4);
+    setSubmitting(true);
+    try {
+      await apiRequest("POST", "/api/student-registrations", formData);
+      setStep(4);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to submit registration",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const nextStep = () => setStep(step + 1);
@@ -154,13 +174,14 @@ export default function Enrol() {
                       <Label htmlFor="programme">Programme *</Label>
                       <Select value={formData.programmeId} onValueChange={(value) => setFormData({ ...formData, programmeId: value })}>
                         <SelectTrigger data-testid="select-programme">
-                          <SelectValue placeholder="Choose a programme" />
+                          <SelectValue placeholder={programmesLoading ? "Loading programmes..." : "Choose a programme"} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="1">Business Management</SelectItem>
-                          <SelectItem value="2">Adult Basic Education</SelectItem>
-                          <SelectItem value="3">Information Technology</SelectItem>
-                          <SelectItem value="4">Hospitality & Tourism</SelectItem>
+                          {programmes.map((programme) => (
+                            <SelectItem key={programme.id} value={programme.id}>
+                              {programme.title}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
@@ -169,13 +190,14 @@ export default function Enrol() {
                       <Label htmlFor="centre">Preferred Learning Centre *</Label>
                       <Select value={formData.centreId} onValueChange={(value) => setFormData({ ...formData, centreId: value })}>
                         <SelectTrigger data-testid="select-centre">
-                          <SelectValue placeholder="Choose a centre" />
+                          <SelectValue placeholder={centresLoading ? "Loading centres..." : "Choose a centre"} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="1">Siyabuswa Community Learning Centre</SelectItem>
-                          <SelectItem value="2">Mbombela Learning Centre</SelectItem>
-                          <SelectItem value="3">Ermelo Satellite Centre</SelectItem>
-                          <SelectItem value="4">Witbank Learning Centre</SelectItem>
+                          {centres.map((centre) => (
+                            <SelectItem key={centre.id} value={centre.id}>
+                              {centre.name}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
@@ -218,11 +240,11 @@ export default function Enrol() {
                     </div>
 
                     <div className="flex gap-4">
-                      <Button type="button" variant="outline" onClick={prevStep} className="flex-1" data-testid="button-back-step3">
+                      <Button type="button" variant="outline" onClick={prevStep} className="flex-1" disabled={submitting} data-testid="button-back-step3">
                         Back
                       </Button>
-                      <Button type="submit" className="flex-1" data-testid="button-submit-registration">
-                        Submit Registration
+                      <Button type="submit" className="flex-1" disabled={submitting} data-testid="button-submit-registration">
+                        {submitting ? "Submitting..." : "Submit Registration"}
                       </Button>
                     </div>
                   </form>

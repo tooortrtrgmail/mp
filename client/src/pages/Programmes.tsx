@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProgrammeCard from "@/components/ProgrammeCard";
@@ -11,64 +12,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import vocationalImage from "@assets/generated_images/Vocational_training_programme_bc46da0a.png";
-import literacyImage from "@assets/generated_images/Adult_literacy_programme_fdfc101d.png";
-import itImage from "@assets/generated_images/IT_skills_training_5ceaf22e.png";
+import type { Programme } from "@shared/schema";
 
 export default function Programmes() {
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
-
-  const programmes = [
-    {
-      id: "1",
-      title: "Business Management",
-      category: "Vocational Training",
-      description: "Learn essential business management skills including financial planning, marketing, and operations management for small and medium enterprises.",
-      duration: "12 months",
-      imageUrl: vocationalImage,
-    },
-    {
-      id: "2",
-      title: "Adult Basic Education",
-      category: "Literacy",
-      description: "Foundation literacy and numeracy skills for adults seeking to improve their educational qualifications. ABET Levels 1-4 available.",
-      duration: "6 months",
-      imageUrl: literacyImage,
-    },
-    {
-      id: "3",
-      title: "Information Technology",
-      category: "Skills Programme",
-      description: "Computer literacy and IT skills for the modern workplace, from basics to advanced applications including Microsoft Office and internet usage.",
-      duration: "9 months",
-      imageUrl: itImage,
-    },
-    {
-      id: "4",
-      title: "Hospitality & Tourism",
-      category: "Vocational Training",
-      description: "Professional training in hospitality services, customer care, and tourism management for the growing service industry.",
-      duration: "12 months",
-      imageUrl: vocationalImage,
-    },
-    {
-      id: "5",
-      title: "Agriculture Skills",
-      category: "Skills Programme",
-      description: "Practical agricultural skills including crop production, livestock management, and sustainable farming practices.",
-      duration: "6 months",
-      imageUrl: literacyImage,
-    },
-    {
-      id: "6",
-      title: "NC(V) Business Studies",
-      category: "Academic Qualification",
-      description: "National Certificate Vocational in Business Studies, Levels 2-4. Comprehensive business education leading to national qualification.",
-      duration: "3 years",
-      imageUrl: itImage,
-    },
-  ];
+  const { data: programmes = [], isLoading } = useQuery<Programme[]>({ queryKey: ["/api/programmes"] });
 
   const filteredProgrammes = programmes.filter(programme => {
     const matchesSearch = programme.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -118,15 +67,15 @@ export default function Programmes() {
               </Select>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredProgrammes.map((programme) => (
-                <ProgrammeCard key={programme.id} {...programme} />
-              ))}
-            </div>
-
-            {filteredProgrammes.length === 0 && (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">No programmes found matching your search criteria.</p>
+            {isLoading ? (
+              <div className="text-center py-12 text-muted-foreground">Loading programmes...</div>
+            ) : filteredProgrammes.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">No programmes found matching your search criteria.</div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredProgrammes.map((programme) => (
+                  <ProgrammeCard key={programme.id} {...programme} />
+                ))}
               </div>
             )}
           </div>

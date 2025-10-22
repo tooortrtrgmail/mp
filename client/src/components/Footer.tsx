@@ -4,14 +4,33 @@ import { SiWhatsapp } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Footer() {
+  const { toast } = useToast();
   const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Newsletter subscription:", email);
-    setEmail("");
+    setSubmitting(true);
+    try {
+      await apiRequest("POST", "/api/newsletter", { email });
+      toast({
+        title: "Successfully subscribed!",
+        description: "Thank you for subscribing to our newsletter.",
+      });
+      setEmail("");
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to subscribe to newsletter",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -92,7 +111,9 @@ export default function Footer() {
                 required
                 data-testid="input-newsletter-email"
               />
-              <Button type="submit" data-testid="button-subscribe">Subscribe</Button>
+              <Button type="submit" disabled={submitting} data-testid="button-subscribe">
+                {submitting ? "Subscribing..." : "Subscribe"}
+              </Button>
             </form>
           </div>
         </div>

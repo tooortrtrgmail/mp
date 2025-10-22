@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import VacancyCard from "@/components/VacancyCard";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { format } from "date-fns";
 import {
   Select,
   SelectContent,
@@ -11,41 +13,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { Vacancy } from "@shared/schema";
 
 export default function Careers() {
   const [searchTerm, setSearchTerm] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("all");
+  const { data: vacanciesData = [], isLoading } = useQuery<Vacancy[]>({ queryKey: ["/api/vacancies"] });
 
-  const vacancies = [
-    {
-      id: "1",
-      title: "Lecturer: Business Studies",
-      department: "Academic",
-      closingDate: "30 Nov 2025",
-      requirements: "Bachelor's degree in Business Administration or related field, 3+ years teaching experience, excellent communication skills, passion for adult education",
-    },
-    {
-      id: "2",
-      title: "IT Support Technician",
-      department: "IT Services",
-      closingDate: "15 Dec 2025",
-      requirements: "Diploma in Information Technology, experience with network administration, hardware troubleshooting, and user support",
-    },
-    {
-      id: "3",
-      title: "Student Support Officer",
-      department: "Student Services",
-      closingDate: "20 Nov 2025",
-      requirements: "Degree in Social Work or Counselling, experience working with adult learners, strong interpersonal skills",
-    },
-    {
-      id: "4",
-      title: "Finance Officer",
-      department: "Finance",
-      closingDate: "10 Dec 2025",
-      requirements: "Bachelor's degree in Accounting or Finance, 2+ years experience in financial management, proficiency in accounting software",
-    },
-  ];
+  const vacancies = vacanciesData.map(v => ({
+    ...v,
+    closingDate: format(new Date(v.closingDate), "dd MMM yyyy")
+  }));
 
   const filteredVacancies = vacancies.filter(vacancy => {
     const matchesSearch = vacancy.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -95,15 +73,15 @@ export default function Careers() {
               </Select>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {filteredVacancies.map((vacancy) => (
-                <VacancyCard key={vacancy.id} {...vacancy} />
-              ))}
-            </div>
-
-            {filteredVacancies.length === 0 && (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">No vacancies found matching your search criteria.</p>
+            {isLoading ? (
+              <div className="text-center py-12 text-muted-foreground">Loading vacancies...</div>
+            ) : filteredVacancies.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">No vacancies found matching your search criteria.</div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {filteredVacancies.map((vacancy) => (
+                  <VacancyCard key={vacancy.id} {...vacancy} />
+                ))}
               </div>
             )}
           </div>

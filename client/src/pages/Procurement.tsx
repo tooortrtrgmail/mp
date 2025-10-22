@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TenderCard from "@/components/TenderCard";
@@ -9,8 +10,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileUp } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { format } from "date-fns";
+import type { Tender } from "@shared/schema";
 
 export default function Procurement() {
+  const { toast } = useToast();
+  const { data: tendersData = [], isLoading } = useQuery<Tender[]>({ queryKey: ["/api/tenders"] });
+  const [submitting, setSubmitting] = useState(false);
   const [vendorForm, setVendorForm] = useState({
     companyName: "",
     registrationNumber: "",
@@ -21,29 +29,39 @@ export default function Procurement() {
     servicesOffered: "",
   });
 
-  const tenders = [
-    {
-      id: "1",
-      tenderNumber: "MCET/2025/001",
-      title: "Supply and Delivery of Office Furniture",
-      description: "The Mpumalanga CET College invites suitably qualified service providers to submit proposals for the supply and delivery of office furniture for various learning centres across the province.",
-      closingDate: "15 Dec 2025",
-      documentUrl: "/documents/tender-001.pdf",
-    },
-    {
-      id: "2",
-      tenderNumber: "MCET/2025/002",
-      title: "IT Equipment and Maintenance Services",
-      description: "Request for proposals for the supply, installation, and maintenance of computer equipment and networking infrastructure for multiple college centres.",
-      closingDate: "20 Dec 2025",
-      documentUrl: "/documents/tender-002.pdf",
-    },
-  ];
+  const tenders = tendersData.map(t => ({
+    ...t,
+    closingDate: format(new Date(t.closingDate), "dd MMM yyyy"),
+    documentUrl: t.documentUrl ?? undefined
+  }));
 
-  const handleVendorSubmit = (e: React.FormEvent) => {
+  const handleVendorSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Vendor registration:", vendorForm);
-    alert("Vendor registration submitted successfully!");
+    setSubmitting(true);
+    try {
+      await apiRequest("POST", "/api/vendor-registrations", vendorForm);
+      toast({
+        title: "Registration submitted",
+        description: "Your vendor registration has been received. We will review and contact you soon.",
+      });
+      setVendorForm({
+        companyName: "",
+        registrationNumber: "",
+        contactPerson: "",
+        email: "",
+        phone: "",
+        address: "",
+        servicesOffered: "",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to submit registration",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -68,11 +86,17 @@ export default function Procurement() {
               </TabsList>
 
               <TabsContent value="tenders">
-                <div className="space-y-6">
-                  {tenders.map((tender) => (
-                    <TenderCard key={tender.id} {...tender} />
-                  ))}
-                </div>
+                {isLoading ? (
+                  <div className="text-center py-12 text-muted-foreground">Loading tenders...</div>
+                ) : tenders.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">No active tenders at this time.</div>
+                ) : (
+                  <div className="space-y-6">
+                    {tenders.map((tender) => (
+                      <TenderCard key={tender.id} {...tender} />
+                    ))}
+                  </div>
+                )}
               </TabsContent>
 
               <TabsContent value="register">
@@ -180,8 +204,8 @@ export default function Procurement() {
                         </div>
                       </div>
 
-                      <Button type="submit" size="lg" className="w-full" data-testid="button-submit-registration">
-                        Submit Registration
+                      <Button type="submit" size="lg" className="w-full" disabled={submitting} data-testid="button-submit-registration">
+                        {submitting ? "Submitting..." : "Submit Registration"}
                       </Button>
                     </form>
                   </CardContent>
