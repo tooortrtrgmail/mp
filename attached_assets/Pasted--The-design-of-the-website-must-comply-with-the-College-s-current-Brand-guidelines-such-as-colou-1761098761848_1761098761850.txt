@@ -1,0 +1,57 @@
+✓ The design of the website must comply with the College’s current Brand guidelines – such as
+colours, fonts, logos, other graphic which are used in their Print material – brochures,
+business cards, etc.
+2.1 The following site pages are required as a minimum:
+
+Home This page should welcome the audience to the website and provide the
+audience with a site map of the site, a search function within the site
+and links to other social media platforms such as Facebook, WhatsApp,
+Twitter, LinkedIn etc
+
+About This section of the website should provide the following information as
+
+a minimum
+• The College Vision, Mission Statement & Values
+• The College Profile
+• The Profiles of the management of the College
+• The Profiles of the members of the College Council
+• The Profiles of the members of the Academic Board
+• The Profiles of the members of the SRC
+• The ability to retrieve of the College policies, which will be
+provided in PDF format
+• Site Map of the site
+
+Centres This section should provide the users with a full list of all the
+Community Learning Centres and their Satellite centres, showing at
+minimum
+• The name of the CLC or SC
+• The Physical Address
+• The Telephone numbers
+• Post Literacy Programs which are offered
+• The Academic Qualifications which are offered
+• The Skills programs that are offered
+
+The Programmes These pages must contain details of each programme that is offered at
+the Colleges, the minimum admission requirements, and the contents
+of each programme
+
+Careers This section should provide the facility to advertise any job vacancies
+within the College as well as the facility for a prospective applicant to
+apply for the vacancies and upload the required supporting
+documentation.
+
+Vendor Registration The system must have the ability to integrate into Microsoft Dynamics
+365 Business Central in order for potential suppliers to apply to be
+
+listed on the procurement database as well as the facility to upload the
+required documentation.
+
+Tenders The website must have the facility for the College to list all requests for
+quotes and tenders and the potential vendor must have the ability to
+download the documents from the website
+
+Student Registration As and when a Student management System is selected the website
+must allow for the students to register via a form and upload required
+documents on the website
+
+Contact Details This will list all the contact details of the College
